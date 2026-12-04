@@ -220,6 +220,18 @@ def escribir_resultados(resumen: dict, raiz: Path = RAIZ) -> list[Path]:
     texto = json.dumps(_redondear(resumen), ensure_ascii=False, indent=1) + "\n"
     ruta.write_text(texto, encoding="utf-8", newline="\n")
     rutas.append(ruta)
+
+    # Archivos que ofrece la sección "Analiza tu estudio".
+    ejemplo = raiz / "data" / "referencia" / "aiag_grr.csv"
+    ruta = web / "ejemplo_aiag.csv"
+    ruta.write_text(ejemplo.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    rutas.append(ruta)
+    ruta = web / "plantilla.csv"
+    plantilla = ["pieza,operador,replica,medicion"] + [
+        f"{p},{o},{r}," for o in ("A", "B", "C") for r in (1, 2, 3) for p in range(1, 11)
+    ]
+    ruta.write_text("\n".join(plantilla) + "\n", encoding="utf-8", newline="\n")
+    rutas.append(ruta)
     return rutas
 
 

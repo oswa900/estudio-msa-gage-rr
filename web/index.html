@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudio MSA: ¿el Cpk bajo era el proceso o el calibrador?</title>
+  <meta name="description" content="Estudio de sistema de medición (Gage R&R por ANOVA y X̄-R, sesgo y linealidad) validado contra el manual AIAG y contra Excel. Incluye una calculadora para analizar tu propio estudio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316212A'/%3E%3Cpath d='M6 22h20M8 22v-6M12 22v-3M16 22v-8M20 22v-3M24 22v-6' stroke='%23E9B824' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <div class="barra__dentro">
+      <a class="marca" href="#">Estudio MSA</a>
+      <nav aria-label="Secciones">
+        <a href="#gage">Gage R&amp;R</a>
+        <a href="#cpk">Cpk</a>
+        <a href="#linealidad">Linealidad</a>
+        <a href="#validacion">Validación</a>
+        <a href="#analiza">Analiza tu estudio</a>
+        <a href="https://github.com/oswa900/estudio-msa-gage-rr">Código</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="portada" aria-labelledby="titulo">
+      <div class="portada__texto">
+        <p class="contexto">Diámetro exterior de un buje de suspensión, 25.000 ± 0.050 mm</p>
+        <h1 id="titulo">El proceso cumplía. El&nbsp;calibrador no.</h1>
+        <p class="entrada">
+          El plan de control pide Cpk ≥ 1.33 y producción reportó <strong id="cpk-cal">1.29</strong>.
+          Antes de mover la línea, medimos las mismas 125 piezas con un micrómetro y le hicimos
+          un estudio Gage R&amp;R a los dos instrumentos.
+        </p>
+      </div>
+      <figure class="regla" aria-describedby="regla-pie">
+        <div id="regla" class="regla__lienzo"></div>
+        <figcaption id="regla-pie">
+          Las mismas 125 piezas de producción, medidas con cada instrumento. Las líneas
+          verticales son los límites de especificación.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="gage" class="seccion" aria-labelledby="gage-titulo">
+      <header class="seccion__cabeza">
+        <h2 id="gage-titulo">Gage R&amp;R: ¿cuánto de lo que vemos es el instrumento?</h2>
+        <p>
+          Tres operadores midieron diez piezas tres veces cada uno, sin saber qué pieza tenían.
+          El ANOVA separa la variación en lo que cambia entre piezas, que es lo que queremos ver,
+          y lo que agrega el sistema de medición.
+        </p>
+      </header>
+      <div class="selector" role="tablist" aria-label="Instrumento">
+        <button role="tab" id="tab-calibrador" aria-selected="true" aria-controls="panel-gage" data-instrumento="calibrador">Calibrador digital</button>
+        <button role="tab" id="tab-micrometro" aria-selected="false" aria-controls="panel-gage" data-instrumento="micrometro" tabindex="-1">Micrómetro</button>
+      </div>
+      <div id="panel-gage" role="tabpanel" aria-labelledby="tab-calibrador" class="estudio"></div>
+    </section>
+
+    <section id="cpk" class="seccion" aria-labelledby="cpk-titulo">
+      <header class="seccion__cabeza">
+        <h2 id="cpk-titulo">Por qué el Cpk salió bajo</h2>
+        <p>
+          Lo que se ve en una carta de control es la variación del proceso <em>más</em> la del
+          instrumento: σ²<sub>observada</sub> = σ²<sub>proceso</sub> + σ²<sub>GRR</sub>.
+          Con un %GRR alto, un proceso capaz parece incapaz.
+        </p>
+      </header>
+      <div class="cpk">
+        <div id="tabla-cpk" class="cpk__tabla"></div>
+        <div class="simulador">
+          <h3>Prueba con otros valores</h3>
+          <p class="simulador__ayuda">Cuánto Cp se pierde por medir con un instrumento de cierto %GRR.</p>
+          <div class="simulador__controles">
+            <label>Cp real del proceso
+              <input id="sim-cp" type="number" min="0.5" max="3" step="0.01" value="1.67">
+            </label>
+            <label><span>%GRR contra el proceso: <output id="sim-grr-valor" for="sim-grr">30</output> %</span>
+              <input id="sim-grr" type="range" min="0" max="90" step="1" value="30">
+            </label>
+          </div>
+          <p class="simulador__resultado" aria-live="polite">Cp observado: <strong id="sim-resultado">1.59</strong></p>
+          <div id="sim-grafica"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="linealidad" class="seccion" aria-labelledby="lin-titulo">
+      <header class="seccion__cabeza">
+        <h2 id="lin-titulo">Linealidad y sesgo del micrómetro</h2>
+        <p>
+          Pasar el Gage R&amp;R no basta: el instrumento también tiene que leer bien en todo el
+          rango. Ana midió diez veces cinco bloques patrón, de 24.950 a 25.050 mm.
+        </p>
+      </header>
+      <div class="linealidad">
+        <div id="grafica-lin"></div>
+        <div id="texto-lin" class="linealidad__texto"></div>
+      </div>
+    </section>
+
+    <section id="validacion" class="seccion" aria-labelledby="val-titulo">
+      <header class="seccion__cabeza">
+        <h2 id="val-titulo">Cómo sé que los números están bien</h2>
+        <p>
+          El código reproduce los ejemplos que publica el manual AIAG MSA (4.ª ed.), y un libro
+          de Excel calcula lo mismo solo con fórmulas de Excel. Las tres columnas tienen que
+          coincidir; la CI lo revisa en cada cambio.
+        </p>
+      </header>
+      <p id="resumen-excel" class="sello"></p>
+      <div class="tabla-desliza">
+        <table id="tabla-validacion" class="tabla">
+          <caption class="oculto">Valores publicados por AIAG comparados con Python y Excel</caption>
+        </table>
+      </div>
+    </section>
+
+    <section id="analiza" class="seccion seccion--herramienta" aria-labelledby="analiza-titulo">
+      <header class="seccion__cabeza">
+        <h2 id="analiza-titulo">Analiza tu estudio</h2>
+        <p>
+          Pega o sube un CSV con las columnas <code>pieza, operador, replica, medicion</code>.
+          El cálculo corre en tu navegador; los datos no salen de tu equipo.
+        </p>
+      </header>
+      <form id="form-estudio" class="formulario" novalidate>
+        <div class="formulario__datos">
+          <label for="csv">Datos del estudio</label>
+          <textarea id="csv" name="csv" rows="9" spellcheck="false" placeholder="pieza,operador,replica,medicion&#10;1,A,1,25.012&#10;1,A,2,25.011&#10;…"></textarea>
+          <div class="formulario__acciones-datos">
+            <label class="boton boton--secundario" for="archivo">Subir CSV</label>
+            <input id="archivo" type="file" accept=".csv,text/csv" class="oculto-visual">
+            <button type="button" class="boton boton--secundario" id="cargar-ejemplo">Cargar el ejemplo de AIAG</button>
+            <a class="enlace" href="datos/plantilla.csv" download>Descargar plantilla</a>
+          </div>
+        </div>
+        <div class="formulario__lado">
+          <label for="tolerancia">Tolerancia (LSE − LIE)</label>
+          <input id="tolerancia" name="tolerancia" type="number" step="any" min="0" inputmode="decimal" placeholder="Opcional">
+          <p class="ayuda">Sin tolerancia solo se juzga contra la variación del estudio.</p>
+          <button type="submit" class="boton">Analizar estudio</button>
+        </div>
+      </form>
+      <div id="errores" class="errores" role="alert" hidden></div>
+      <div id="resultado-propio" class="estudio" hidden></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="pie__dentro">
+      <p>
+        Método: <cite>Measurement Systems Analysis</cite>, 4.ª ed., AIAG (2010). Los datos del buje
+        son sintéticos y se generan con una semilla fija; los del manual son los publicados.
+      </p>
+      <p>
+        Hecho por Jesús Oswaldo Muñiz Martínez.
+        <a href="https://github.com/oswa900/estudio-msa-gage-rr">Ver el código en GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1626,7 +1626,7 @@
     "publicado": 0.226838,
     "decimales": 6,
     "python": 0.22683752,
-    "excel": null,
+    "excel": 0.22683752,
     "coincide": true,
     "nota": ""
    },
@@ -1772,8 +1772,8 @@
    }
   ],
   "excel": {
-   "medidas": 88,
-   "coinciden": 88,
+   "medidas": 91,
+   "coinciden": 91,
    "libros": [
     "msa_calibrador.xlsx",
     "msa_micrometro.xlsx",

@@ -78,6 +78,7 @@ def valores_python(libro: dict) -> dict[str, float]:
         "Var_Repetibilidad": r.varianzas["repetibilidad"],
         "Var_Operador": r.varianzas["operador"],
         "Var_Interaccion": r.varianzas["interaccion"],
+        "Var_Reproducibilidad": r.varianzas["reproducibilidad"],
         "Var_Pieza": r.varianzas["pieza"],
         "Var_GRR": r.varianzas["grr"],
         "Var_Total": r.varianzas["total"],

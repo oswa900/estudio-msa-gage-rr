@@ -8,6 +8,7 @@ msa_referencia_aiag.xlsx,P_Interaccion,0.974106404329,0.974106404329,-3.99680288
 msa_referencia_aiag.xlsx,Var_Repetibilidad,0.0399732763533,0.0399732763533,5.20417042793e-16,True
 msa_referencia_aiag.xlsx,Var_Operador,0.0514552611586,0.0514552611586,-3.46944695195e-17,True
 msa_referencia_aiag.xlsx,Var_Interaccion,0,0,0,True
+msa_referencia_aiag.xlsx,Var_Reproducibilidad,0.0514552611586,0.0514552611586,-3.46944695195e-17,True
 msa_referencia_aiag.xlsx,Var_Pieza,1.08644660441,1.08644660441,0,True
 msa_referencia_aiag.xlsx,Var_GRR,0.0914285375119,0.0914285375119,4.85722573274e-16,True
 msa_referencia_aiag.xlsx,Var_Total,1.17787514192,1.17787514192,4.4408920985e-16,True
@@ -40,6 +41,7 @@ msa_calibrador.xlsx,P_Interaccion,0.927299818708,0.927299818707,-7.97140131681e-
 msa_calibrador.xlsx,Var_Repetibilidad,2.5811965812e-05,2.5811965812e-05,2.31036706693e-17,True
 msa_calibrador.xlsx,Var_Operador,1.11396011396e-05,1.11396011396e-05,-1.49806247051e-17,True
 msa_calibrador.xlsx,Var_Interaccion,0,0,0,True
+msa_calibrador.xlsx,Var_Reproducibilidad,1.11396011396e-05,1.11396011396e-05,-1.49806247051e-17,True
 msa_calibrador.xlsx,Var_Pieza,6.96834441279e-05,6.96834441279e-05,-2.54787510534e-18,True
 msa_calibrador.xlsx,Var_GRR,3.69515669516e-05,3.69515669516e-05,8.12474003006e-18,True
 msa_calibrador.xlsx,Var_Total,0.000106635011079,0.000106635011079,5.5836411883e-18,True
@@ -63,6 +65,7 @@ msa_micrometro.xlsx,P_Interaccion,0.795584359732,0.795584359719,-1.32123201269e-
 msa_micrometro.xlsx,Var_Repetibilidad,4.24216524209e-07,4.24216524217e-07,7.63446677228e-18,True
 msa_micrometro.xlsx,Var_Operador,1.4178537512e-07,1.41785375117e-07,-3.49136392946e-18,True
 msa_micrometro.xlsx,Var_Interaccion,0,0,0,True
+msa_micrometro.xlsx,Var_Reproducibilidad,1.4178537512e-07,1.41785375117e-07,-3.49136392946e-18,True
 msa_micrometro.xlsx,Var_Pieza,6.91023847209e-05,6.91023847209e-05,-8.40256683676e-19,True
 msa_micrometro.xlsx,Var_GRR,5.6600189933e-07,5.66001899334e-07,4.14304990326e-18,True
 msa_micrometro.xlsx,Var_Total,6.96683866202e-05,6.96683866202e-05,3.30681662608e-18,True

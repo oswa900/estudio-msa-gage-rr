@@ -46,6 +46,7 @@ SALIDAS_GRR = (
     "P_Interaccion",
     "Var_Repetibilidad",
     "Var_Operador",
+    "Var_Reproducibilidad",
     "Var_Interaccion",
     "Var_Pieza",
     "Var_GRR",
@@ -317,7 +318,8 @@ def _hoja_grr(
             "Var_Pieza",
             "",
         ),
-        ("Gage R&R", "=Var_Repetibilidad+Var_Operador+Var_Interaccion", "Var_GRR", ""),
+        ("Reproducibilidad", "=Var_Operador+Var_Interaccion", "Var_Reproducibilidad", ""),
+        ("Gage R&R", "=Var_Repetibilidad+Var_Reproducibilidad", "Var_GRR", ""),
         ("Total", "=Var_GRR+Var_Pieza", "Var_Total", ""),
         ("%Contribución GRR", "=100*Var_GRR/Var_Total", "PctContrib_GRR", ""),
         (

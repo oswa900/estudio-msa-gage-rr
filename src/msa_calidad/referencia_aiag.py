@@ -27,7 +27,7 @@ PUBLICADOS = (
     ("ANOVA", "SC operador × pieza", 0.3590, 4, "SC_Interaccion"),
     ("ANOVA", "SC repetibilidad", 2.7589, 4, "SC_Repetibilidad"),
     ("ANOVA", "σ repetibilidad", 0.199933, 6, "Var_Repetibilidad"),
-    ("ANOVA", "σ reproducibilidad", 0.226838, 6, None),
+    ("ANOVA", "σ reproducibilidad", 0.226838, 6, "Var_Reproducibilidad"),
     ("ANOVA", "σ pieza", 1.042327, 6, "Var_Pieza"),
     ("X̄-R", "EV", 0.20188, 5, "XR_EV"),
     ("X̄-R", "AV", 0.22963, 5, "XR_AV"),
