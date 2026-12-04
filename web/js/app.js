@@ -4,6 +4,25 @@ import { analizar, cpObservado, EstudioInvalido, leerCsv } from "./msa.js";
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const f = (v, d = 2) => (v == null || Number.isNaN(v) ? "—" : Number(v).toFixed(d));
 
+// Símbolos del dictamen: el estado nunca depende solo del color.
+const SIMBOLOS = {
+  aceptable: '<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.4l2.6 2.6L14.2 7.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  condicional: '<path d="M10 1.8l8.6 15.4H1.4z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 7.5v4.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.1" fill="#fff"/>',
+  "no aceptable": '<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+};
+
+function estado(nivel, texto = nivel) {
+  const span = document.createElement("span");
+  span.className = "estado";
+  span.dataset.nivel = nivel;
+  span.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${SIMBOLOS[nivel]}</svg>`;
+  const t = document.createElement("span");
+  t.className = "estado__texto";
+  t.textContent = texto;
+  span.append(t);
+  return span;
+}
+
 function nodo(tag, props = {}, hijos = []) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -22,9 +41,9 @@ function renderEstudio(contenedor, resumen, nombre) {
   const d = resumen.dictamen;
   const conTol = resumen.diseno.tolerancia != null;
 
-  const etiqueta = nodo("div", { class: "etiqueta", "data-nivel": d.nivel }, [
-    nodo("p", { class: "etiqueta__instrumento", text: nombre }),
-    nodo("p", { class: "etiqueta__nivel", text: d.nivel }),
+  const dictamen = nodo("div", { class: "tarjeta dictamen" }, [
+    nodo("p", { class: "instrumento__nombre", text: nombre }),
+    estado(d.nivel),
     nodo("ul", {}, d.razones.map((r) => nodo("li", { text: r }))),
   ]);
 
@@ -37,7 +56,7 @@ function renderEstudio(contenedor, resumen, nombre) {
   ]);
 
   const graficaComp = nodo("figure", { class: "grafica" });
-  const lienzoComp = nodo("div");
+  const lienzoComp = nodo("div", { class: "grafica__lienzo" });
   graficaComp.append(nodo("h3", { text: "Componentes de variación" }));
   const series = g.componentes(lienzoComp, a.componentes, conTol);
   graficaComp.append(
@@ -49,32 +68,44 @@ function renderEstudio(contenedor, resumen, nombre) {
     nodo("figcaption", { text: "Las líneas punteadas son los límites de AIAG: menos de 10 % es aceptable y más de 30 % no lo es." }),
   );
 
-  const cabeza = nodo("div", { class: "estudio__cabeza" }, [etiqueta, nodo("div", {}, [cifras, graficaComp])]);
+  const cabeza = nodo("div", { class: "estudio__cabeza" }, [dictamen, nodo("div", { class: "tarjeta" }, cifras)]);
 
-  const figura = (titulo, dibujar, pie) => {
-    const lienzo = nodo("div");
-    const fig = nodo("figure", { class: "grafica" }, [nodo("h3", { text: titulo }), g.leyendaOperadores(resumen.diseno.operadores), lienzo]);
-    const extra = dibujar(lienzo);
-    const textoPie = typeof pie === "function" ? pie(extra) : pie;
-    if (textoPie) fig.append(nodo("figcaption", { text: textoPie }));
-    return fig;
+  // Una gráfica a la vez, elegida con un control segmentado: menos ruido, más tamaño.
+  const vistas = [
+    { corto: "Carta R", titulo: "Carta R por operador", dibujar: (l) => g.cartaR(l, resumen),
+      pie: () => "Repetibilidad: cada punto es el rango de las réplicas de una pieza. Los puntos sobre el LCS son lecturas que hay que revisar." },
+    { corto: "Carta X̄", titulo: "Carta X̄ por operador", dibujar: (l) => g.cartaX(l, resumen),
+      pie: ({ fuera, total }) => `A diferencia del SPC, aquí se quieren puntos fuera de los límites: significa que el instrumento distingue una pieza de otra. ${fuera} de ${total} medias caen fuera.` },
+    { corto: "Por pieza", titulo: "Mediciones por pieza", dibujar: (l) => g.porPieza(l, resumen),
+      pie: () => "Todas las lecturas de cada pieza. La línea une los promedios; la dispersión vertical en cada pieza es el error de medición." },
+    { corto: "Interacción", titulo: "Interacción operador × pieza", dibujar: (l) => g.interaccion(l, resumen),
+      pie: () => "Si las líneas son paralelas, cada operador lee igual todas las piezas. Si se cruzan, el error depende de la pieza." },
+  ];
+  const figura = nodo("figure", { class: "grafica" });
+  const mostrarVista = (vista) => {
+    const lienzo = nodo("div", { class: "grafica__lienzo" });
+    figura.replaceChildren(nodo("h3", { text: vista.titulo }), g.leyendaOperadores(resumen.diseno.operadores), lienzo);
+    const extra = vista.dibujar(lienzo);
+    figura.append(nodo("figcaption", { text: vista.pie(extra ?? {}) }));
   };
-  const graficas = nodo("div", { class: "graficas" }, [
-    figura("Carta R por operador", (l) => g.cartaR(l, resumen),
-      "Repetibilidad: cada punto es el rango de las réplicas de una pieza. Los puntos sobre el LCS son lecturas que hay que revisar."),
-    figura("Carta X̄ por operador", (l) => g.cartaX(l, resumen),
-      ({ fuera, total }) => `Aquí, a diferencia del SPC, se quiere ver puntos fuera de los límites: significa que el instrumento distingue una pieza de otra. ${fuera} de ${total} medias caen fuera.`),
-    figura("Mediciones por pieza", (l) => g.porPieza(l, resumen),
-      "Todas las lecturas de cada pieza. La línea une los promedios; la dispersión vertical en cada pieza es el error de medición."),
-    figura("Interacción operador × pieza", (l) => g.interaccion(l, resumen),
-      "Si las líneas son paralelas, cada operador lee igual todas las piezas. Si se cruzan, el error depende de la pieza."),
-  ]);
+  const selector = nodo("div", { class: "selector", role: "group", "aria-label": "Gráfica del estudio" });
+  const botones = vistas.map((v, i) => {
+    const b = nodo("button", { type: "button", "aria-pressed": i === 0 ? "true" : "false", text: v.corto });
+    b.addEventListener("click", () => {
+      botones.forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      mostrarVista(v);
+    });
+    return b;
+  });
+  selector.append(...botones);
+  mostrarVista(vistas[0]);
+  const graficas = nodo("div", { class: "graficas" }, [selector, figura]);
 
   const detalle = nodo("details", { class: "detalle" }, [
     nodo("summary", { text: "Tablas: ANOVA, componentes y método X̄-R" }),
     tablaAnova(a), tablaComponentes(a.componentes, conTol), tablaXR(resumen),
   ]);
-  contenedor.replaceChildren(cabeza, graficas, detalle);
+  contenedor.replaceChildren(cabeza, graficaComp, graficas, detalle);
 }
 
 function tabla(encabezados, filas, clases = {}) {
@@ -141,10 +172,11 @@ function seccionCpk(caso) {
     caso.instrumentos[k].nombre, `${f(c.pct_grr_proceso, 1)} %`, f(c.cp), f(c.cpk), c.cp_sin_error ? f(c.cp_sin_error) : "—",
   ]);
   $("#tabla-cpk").replaceChildren(
+    nodo("h3", { text: "Producción medida con cada instrumento" }),
+    nodo("p", { class: "secundario", text: "25 subgrupos de 5 piezas; σ dentro de subgrupos con R̄/d2." }),
     tabla(["Instrumento", "%GRR contra el proceso", "Cp", "Cpk", "Cp sin error de medición"], filas),
     nodo("p", { class: "cpk__nota", text: `Al quitar la varianza del calibrador, su Cp estimado (${f(cal.cp_sin_error)}) queda cerca del que da el micrómetro (${f(mic.cp)}). El proceso era capaz; lo que no cumplía era el sistema de medición. La acción correcta es cambiar el instrumento del plan de control, no ajustar la línea.` }),
   );
-  $("#cpk-cal").textContent = f(cal.cpk);
 
   const cp = $("#sim-cp"), grr = $("#sim-grr");
   // Arranca con el caso del calibrador: Cp real estimado y su %GRR contra el proceso.
@@ -167,23 +199,29 @@ function seccionLinealidad(caso) {
   g.linealidad($("#grafica-lin"), lin);
   const sesgoUm = (s.sesgo * 1000).toFixed(1);
   $("#texto-lin").replaceChildren(
-    nodo("div", { class: "etiqueta", "data-nivel": lin.aceptable ? "aceptable" : "no aceptable" }, [
-      nodo("p", { class: "etiqueta__instrumento", text: "Linealidad del micrómetro" }),
-      nodo("p", { class: "etiqueta__nivel", text: lin.aceptable ? "Lineal" : "No lineal" }),
+    nodo("div", { class: "dictamen" }, [
+      nodo("p", { class: "instrumento__nombre", text: "Linealidad" }),
+      estado(lin.aceptable ? "aceptable" : "no aceptable", lin.aceptable ? "Lineal en todo el rango" : "No lineal"),
       nodo("ul", {}, [
         nodo("li", { text: `Pendiente ${lin.pendiente.toFixed(4)} (t = ${f(lin.t_pendiente)}, crítico ±${f(lin.t_critico)}).` }),
         nodo("li", { text: `La línea de sesgo cero ${lin.aceptable ? "cabe completa" : "no cabe"} dentro de la banda de confianza del 95 %.` }),
       ]),
     ]),
+    nodo("h3", { text: "Sesgo en 25.000 mm" }),
     nodo("p", { text: `En 25.000 mm el micrómetro lee ${sesgoUm} µm de más (t = ${f(s.t)}, p = ${f(s.p, 3)}). Es estadísticamente significativo, pero equivale al ${f(s.pct_sesgo, 1)} % de la variación del proceso: no cambia ninguna decisión. Se registra y se corrige ajustando el cero en la siguiente calibración.` }),
-    nodo("p", { class: "aviso", text: "Los rectángulos rojos son el sesgo promedio en cada bloque; los puntos, cada lectura." }),
+    nodo("p", { class: "aviso", text: "En la gráfica, las rayas marcan el sesgo promedio de cada bloque y los puntos, cada lectura." }),
   );
 }
 
 function seccionValidacion(caso) {
   const v = caso.validacion;
   if (v.excel) {
-    $("#resumen-excel").textContent = `${v.excel.coinciden} de ${v.excel.medidas} medidas iguales en ${v.excel.version?.split(" (")[0] ?? "Excel"}, con una diferencia máxima de ${v.excel.diferencia_maxima.toExponential(1)}`;
+    const sello = $("#resumen-excel");
+    sello.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${SIMBOLOS.aceptable}</svg>`;
+    sello.append(nodo("span", {}, [
+      nodo("strong", { text: `${v.excel.coinciden} de ${v.excel.medidas} medidas iguales en ${v.excel.version?.split(" (")[0] ?? "Excel"}` }),
+      `, con una diferencia máxima de ${v.excel.diferencia_maxima.toExponential(1)}.`,
+    ]));
   } else {
     $("#resumen-excel").hidden = true;
   }
@@ -245,6 +283,30 @@ function herramienta() {
   });
 }
 
+// ------------------------------------------------------------------ portada
+
+function comparacion(caso) {
+  const tarjetas = ["calibrador", "micrometro"].map((k) => {
+    const inst = caso.instrumentos[k], c = caso.capacidad[k];
+    const cifra = (t, v) => nodo("div", {}, [nodo("dt", { text: t }), nodo("dd", { text: v })]);
+    return nodo("article", { class: "tarjeta instrumento" }, [
+      nodo("h3", { class: "instrumento__nombre", text: inst.nombre }),
+      estado(inst.dictamen.nivel, inst.dictamen.nivel === "aceptable" ? "Apto para controlar el diámetro" : "No apto para controlar el diámetro"),
+      nodo("dl", { class: "instrumento__cifras" }, [
+        cifra("%GRR", `${f(inst.anova.pct_grr, 1)} %`),
+        cifra("ndc", String(inst.anova.ndc)),
+        cifra("Cpk", f(c.cpk)),
+      ]),
+    ]);
+  });
+  $("#comparacion").replaceChildren(...tarjetas);
+  const mic = caso.capacidad.micrometro;
+  $("#resumen").replaceChildren(
+    "El calibrador digital ", nodo("strong", { text: "no es apto" }), " para controlar esta característica. Con el micrómetro, las mismas 125 piezas dan ",
+    nodo("strong", { text: `Cpk ${f(mic.cpk)}` }), ": el proceso sí cumple el 1.33 que pide el plan de control.",
+  );
+}
+
 // ------------------------------------------------------------------ inicio
 
 async function iniciar() {
@@ -255,10 +317,11 @@ async function iniciar() {
     const c = caso.capacidad[k];
     return {
       nombre: caso.instrumentos[k].nombre, valores: c.subgrupos.flat(), media: c.media, sigma: c.sigma_dentro, cpk: c.cpk,
-      color: c.cpk >= 1.33 ? "var(--acero)" : "var(--no-conforme)",
+      color: "var(--dato-1)",
     };
   });
   g.regla($("#regla"), filas, espec);
+  comparacion(caso);
   pestañas(caso);
   seccionCpk(caso);
   seccionLinealidad(caso);
