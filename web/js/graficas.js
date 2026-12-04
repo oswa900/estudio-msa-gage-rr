@@ -35,13 +35,13 @@ function ejeY(svg, y, min, max, x0, x1, n = 5, formato) {
   const { lista, decimales } = marcas(min, max, n);
   const g = el("g", { class: "eje" });
   for (const v of lista) {
-    g.append(el("line", { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: "var(--linea)", "stroke-width": 1 }));
+    g.append(el("line", { x1: x0, x2: x1, y1: y(v), y2: y(v), stroke: "var(--separador)", "stroke-width": 1 }));
     g.append(texto(x0 - 6, y(v) + 4, formato ? formato(v) : v.toFixed(decimales), { "text-anchor": "end" }));
   }
   svg.append(g);
 }
 
-function lineaRef(svg, x0, x1, yv, etiqueta, color = "var(--tinta)", guiones = "5 4") {
+function lineaRef(svg, x0, x1, yv, etiqueta, color = "var(--texto-1)", guiones = "5 4") {
   svg.append(el("line", { x1: x0, x2: x1, y1: yv, y2: yv, stroke: color, "stroke-width": 1.2, "stroke-dasharray": guiones }));
   if (etiqueta) svg.append(texto(x1 + 4, yv + 4, etiqueta, { fill: color }));
 }
@@ -53,7 +53,7 @@ function lineaRef(svg, x0, x1, yv, etiqueta, color = "var(--tinta)", guiones = "
  * mismas piezas, sobre una escala con marcas de milímetro y los límites.
  */
 export function regla(contenedor, filas, espec) {
-  const W = 1000, izq = 20, der = 830, filaAlto = 128, arriba = 46;
+  const W = 940, izq = 16, der = 924, filaAlto = 128, arriba = 40;
   const H = arriba + filas.length * filaAlto + 6;
   const svg = lienzo(contenedor, W, H, "Histogramas de las mismas piezas medidas con cada instrumento");
   const min = espec.lie - 0.01, max = espec.lse + 0.01;
@@ -65,19 +65,19 @@ export function regla(contenedor, filas, espec) {
   for (let i = 0; i <= Math.round((max - min) / 0.002); i++) {
     const v = min + i * 0.002;
     const mayor = Math.abs((v * 1000) % 10) < 1e-6 || Math.abs((v * 1000) % 10 - 10) < 1e-6;
-    regla.append(el("line", { x1: x(v), x2: x(v), y1: arriba, y2: arriba - (mayor ? 12 : 5), class: "marca-regla", "stroke-width": mayor ? 1.4 : 0.8 }));
-    if (mayor) regla.append(texto(x(v), arriba - 18, v.toFixed(2), { "text-anchor": "middle", "font-weight": Math.abs(v - espec.nominal) < 1e-6 ? 600 : 400 }));
+    regla.append(el("line", { x1: x(v), x2: x(v), y1: arriba, y2: arriba - (mayor ? 8 : 4), class: "marca-regla", "stroke-width": mayor ? 1 : 0.5 }));
+    if (mayor) regla.append(texto(x(v), arriba - 14, v.toFixed(2), { "text-anchor": "middle", "font-weight": Math.abs(v - espec.nominal) < 1e-6 ? 600 : 400 }));
   }
   svg.append(regla);
 
   // Fuera de especificación: sombreado a ambos lados.
   const fondo = arriba + filas.length * filaAlto;
   for (const [a, b] of [[min, espec.lie], [espec.lse, max]]) {
-    svg.append(el("rect", { x: x(a), y: arriba, width: x(b) - x(a), height: fondo - arriba, fill: "var(--no-conforme)", opacity: 0.07 }));
+    svg.append(el("rect", { x: x(a), y: arriba, width: x(b) - x(a), height: fondo - arriba, fill: "var(--rojo)", opacity: 0.06 }));
   }
   for (const [v, nombre] of [[espec.lie, "LIE"], [espec.lse, "LSE"]]) {
-    svg.append(el("line", { x1: x(v), x2: x(v), y1: arriba, y2: fondo, stroke: "var(--no-conforme)", "stroke-width": 1.5 }));
-    svg.append(texto(x(v) + (nombre === "LIE" ? -6 : 6), arriba + 16, nombre, { "text-anchor": nombre === "LIE" ? "end" : "start", fill: "var(--no-conforme)", "font-weight": 600 }));
+    svg.append(el("line", { x1: x(v), x2: x(v), y1: arriba, y2: fondo, stroke: "var(--rojo)", "stroke-width": 1 }));
+    svg.append(texto(x(v) + (nombre === "LIE" ? -6 : 6), arriba + 16, nombre, { "text-anchor": nombre === "LIE" ? "end" : "start", fill: "var(--rojo)", "font-weight": 600 }));
   }
 
   const ancho = 0.002;
@@ -94,7 +94,7 @@ export function regla(contenedor, filas, espec) {
     const alto = filaAlto - 40;
     const h = (c) => (c / maxConteo) * alto;
     svg.append(texto(x(espec.lie) + 8, base - alto - 8, f.nombre, { class: "svg-titulo halo" }));
-    svg.append(el("line", { x1: izq, x2: der, y1: base, y2: base, stroke: "var(--linea)" }));
+    svg.append(el("line", { x1: izq, x2: der, y1: base, y2: base, stroke: "var(--separador)" }));
     for (const [k, c] of conteos[i]) {
       const v = k * ancho;
       const r = el("rect", { x: x(v - ancho / 2) + 0.6, width: x(ancho) - x(0) - 1.2, y: base - h(c), height: h(c), fill: f.color, class: "punto-caida" });
@@ -109,12 +109,8 @@ export function regla(contenedor, filas, espec) {
       const dens = Math.exp(-0.5 * z * z) / (f.sigma * Math.sqrt(2 * Math.PI));
       pts.push(`${x(v).toFixed(1)},${(base - (dens * f.valores.length * ancho / maxConteo) * alto).toFixed(1)}`);
     }
-    svg.append(el("polyline", { points: pts.join(" "), fill: "none", stroke: "var(--tinta)", "stroke-width": 1.4 }));
-
-    const cumple = f.cpk >= 1.33;
-    svg.append(texto(der + 30, base - alto + 14, "Cpk", { class: "svg-texto" }));
-    svg.append(texto(der + 30, base - alto + 50, f.cpk.toFixed(2), { class: "svg-cifra", fill: cumple ? "var(--conforme)" : "var(--no-conforme)" }));
-    svg.append(texto(der + 30, base - alto + 72, cumple ? "cumple 1.33" : "no cumple 1.33", { class: "svg-texto" }));
+    svg.append(el("polyline", { points: pts.join(" "), fill: "none", stroke: "var(--texto-2)", "stroke-width": 1.2 }));
+    svg.append(texto(der, base - alto - 8, `Cpk ${f.cpk.toFixed(2)}`, { class: "svg-titulo halo", "text-anchor": "end" }));
   });
 
   // Único movimiento automático de la página: las barras crecen una vez al cargar.
@@ -131,10 +127,10 @@ export function regla(contenedor, filas, espec) {
 
 export function componentes(contenedor, filas, conTolerancia) {
   const series = [
-    { clave: "pct_contribucion", nombre: "% contribución (varianza)", color: "var(--acero-claro)" },
-    { clave: "pct_variacion_estudio", nombre: "% variación del estudio", color: "var(--acero)" },
+    { clave: "pct_contribucion", nombre: "% contribución (varianza)", color: "var(--dato-2)" },
+    { clave: "pct_variacion_estudio", nombre: "% variación del estudio", color: "var(--dato-1)" },
   ];
-  if (conTolerancia) series.push({ clave: "pct_tolerancia", nombre: "% tolerancia", color: "var(--tinta)" });
+  if (conTolerancia) series.push({ clave: "pct_tolerancia", nombre: "% tolerancia", color: "var(--texto-1)" });
   const usar = ["grr", "repetibilidad", "reproducibilidad", "pieza"];
   const nombres = { grr: "Gage R&R", repetibilidad: "Repetibilidad", reproducibilidad: "Reproducibilidad", pieza: "Pieza a pieza" };
   const datos = usar.map((k) => filas.find((f) => (f.clave ?? claveDe(f.componente)) === k));
@@ -145,13 +141,13 @@ export function componentes(contenedor, filas, conTolerancia) {
   const x = escala(0, maxV, izq, der);
   const fondo = arriba + datos.length * grupo;
   for (const [v, txt] of [[10, "10 %"], [30, "30 %"]]) {
-    svg.append(el("line", { x1: x(v), x2: x(v), y1: arriba - 4, y2: fondo, stroke: v === 10 ? "var(--conforme)" : "var(--no-conforme)", "stroke-dasharray": "4 3" }));
+    svg.append(el("line", { x1: x(v), x2: x(v), y1: arriba - 4, y2: fondo, stroke: v === 10 ? "var(--verde)" : "var(--rojo)", "stroke-dasharray": "4 3" }));
     svg.append(texto(x(v), fondo + 16, txt, { "text-anchor": "middle" }));
   }
   svg.append(texto(x(100), fondo + 16, "100 %", { "text-anchor": "middle" }));
   datos.forEach((d, i) => {
     const y0 = arriba + i * grupo;
-    svg.append(texto(izq - 10, y0 + grupo / 2 + 2, nombres[usar[i]], { "text-anchor": "end", fill: "var(--tinta)", "font-weight": usar[i] === "grr" ? 600 : 400 }));
+    svg.append(texto(izq - 10, y0 + grupo / 2 + 2, nombres[usar[i]], { "text-anchor": "end", fill: "var(--texto-1)", "font-weight": usar[i] === "grr" ? 600 : 400 }));
     series.forEach((s, j) => {
       const v = d[s.clave] ?? 0;
       const y = y0 + 8 + j * 14;
@@ -159,7 +155,7 @@ export function componentes(contenedor, filas, conTolerancia) {
       svg.append(texto(x(v) + 4, y + 9.5, `${v.toFixed(1)}`, { "font-size": 11 }));
     });
   });
-  svg.append(el("line", { x1: izq, x2: izq, y1: arriba - 4, y2: fondo, stroke: "var(--tinta)" }));
+  svg.append(el("line", { x1: izq, x2: izq, y1: arriba - 4, y2: fondo, stroke: "var(--texto-1)" }));
   return series;
 }
 
@@ -184,18 +180,18 @@ function panelesPorOperador(contenedor, valores, operadores, piezas, lineas, eti
   operadores.forEach((op, i) => {
     const x0 = izq + i * anchoPanel;
     const x = escala(0, piezas.length - 1, x0 + 12, x0 + anchoPanel - 12);
-    if (i > 0) svg.append(el("line", { x1: x0, x2: x0, y1: arriba, y2: abajo, stroke: "var(--tinta-suave)", "stroke-width": 0.8 }));
-    svg.append(texto(x0 + anchoPanel / 2, abajo + 32, op, { "text-anchor": "middle", fill: "var(--tinta)", "font-weight": 600 }));
+    if (i > 0) svg.append(el("line", { x1: x0, x2: x0, y1: arriba, y2: abajo, stroke: "var(--texto-2)", "stroke-width": 0.8 }));
+    svg.append(texto(x0 + anchoPanel / 2, abajo + 32, op, { "text-anchor": "middle", fill: "var(--texto-1)", "font-weight": 600 }));
     const color = COLORES_OPERADOR[i % COLORES_OPERADOR.length];
     svg.append(el("polyline", { points: valores[i].map((v, j) => `${x(j)},${y(v)}`).join(" "), fill: "none", stroke: color, "stroke-width": 1.4 }));
     valores[i].forEach((v, j) => {
       const fuera = lineas.some((l) => (l.tipo === "lcs" && v > l.valor) || (l.tipo === "lci" && v < l.valor));
-      svg.append(el("circle", { cx: x(j), cy: y(v), r: fuera ? 4.2 : 3.2, fill: fuera ? "var(--no-conforme)" : color },
+      svg.append(el("circle", { cx: x(j), cy: y(v), r: fuera ? 4.2 : 3.2, fill: fuera ? "var(--rojo)" : color },
         el("title", {}, `${op}, pieza ${piezas[j]}: ${v.toFixed(decimales + 1)}`)));
       svg.append(texto(x(j), abajo + 14, piezas[j], { "text-anchor": "middle", "font-size": 10 }));
     });
   });
-  for (const l of lineas) lineaRef(svg, izq, der, y(l.valor), l.nombre, l.color ?? "var(--tinta)", l.tipo === "centro" ? null : "5 4");
+  for (const l of lineas) lineaRef(svg, izq, der, y(l.valor), l.nombre, l.color ?? "var(--texto-1)", l.tipo === "centro" ? null : "5 4");
 }
 
 export function cartaR(contenedor, resumen) {
@@ -206,7 +202,7 @@ export function cartaR(contenedor, resumen) {
   const dec = decimalesPara(resumen);
   panelesPorOperador(contenedor, rangos, operadores, piezas, [
     { valor: rBarra, nombre: "R̄", tipo: "centro" },
-    { valor: d4 * rBarra, nombre: "LCS", tipo: "lcs", color: "var(--no-conforme)" },
+    { valor: d4 * rBarra, nombre: "LCS", tipo: "lcs", color: "var(--rojo)" },
   ], "Carta de rangos por operador", dec);
 }
 
@@ -219,8 +215,8 @@ export function cartaX(contenedor, resumen) {
   const dec = decimalesPara(resumen);
   panelesPorOperador(contenedor, medias, operadores, piezas, [
     { valor: centro, nombre: "X̿", tipo: "centro" },
-    { valor: centro + a2 * rBarra, nombre: "LCS", tipo: "lcs-x", color: "var(--no-conforme)" },
-    { valor: centro - a2 * rBarra, nombre: "LCI", tipo: "lci-x", color: "var(--no-conforme)" },
+    { valor: centro + a2 * rBarra, nombre: "LCS", tipo: "lcs-x", color: "var(--rojo)" },
+    { valor: centro - a2 * rBarra, nombre: "LCI", tipo: "lci-x", color: "var(--rojo)" },
   ], "Carta de medias por operador", dec);
   const fuera = medias.flat().filter((v) => Math.abs(v - centro) > a2 * rBarra).length;
   return { fuera, total: medias.flat().length };
@@ -248,7 +244,7 @@ export function porPieza(contenedor, resumen) {
     medias.push(valores.reduce((a, [v]) => a + v, 0) / valores.length);
     svg.append(texto(x(j), abajo + 16, p, { "text-anchor": "middle", "font-size": 10 }));
   });
-  svg.append(el("polyline", { points: medias.map((m, j) => `${x(j)},${y(m)}`).join(" "), fill: "none", stroke: "var(--tinta)", "stroke-width": 1.6 }));
+  svg.append(el("polyline", { points: medias.map((m, j) => `${x(j)},${y(m)}`).join(" "), fill: "none", stroke: "var(--texto-1)", "stroke-width": 1.6 }));
   svg.append(texto(der, abajo + 32, "pieza", { "text-anchor": "end" }));
 }
 
@@ -304,19 +300,19 @@ export function linealidad(contenedor, lin) {
   ejeY(svg, y, min - h, max + h, izq, der, 6, (v) => v.toFixed(4));
   const banda = lin.banda.x.map((v, i) => `${x(v)},${y(lin.banda.superior[i])}`)
     .concat(lin.banda.x.slice().reverse().map((v, i, arr) => `${x(v)},${y(lin.banda.inferior[arr.length - 1 - i])}`));
-  svg.append(el("polygon", { points: banda.join(" "), fill: "var(--acero-claro)", opacity: 0.45 }));
-  svg.append(el("polyline", { points: lin.banda.x.map((v, i) => `${x(v)},${y(lin.banda.ajuste[i])}`).join(" "), fill: "none", stroke: "var(--acero)", "stroke-width": 2 }));
-  svg.append(el("line", { x1: izq, x2: der, y1: y(0), y2: y(0), stroke: "var(--tinta)", "stroke-width": 1.4 }));
-  svg.append(texto(der, y(0) - 6, "sesgo = 0", { "text-anchor": "end", fill: "var(--tinta)" }));
+  svg.append(el("polygon", { points: banda.join(" "), fill: "var(--dato-2)", opacity: 0.45 }));
+  svg.append(el("polyline", { points: lin.banda.x.map((v, i) => `${x(v)},${y(lin.banda.ajuste[i])}`).join(" "), fill: "none", stroke: "var(--dato-1)", "stroke-width": 2 }));
+  svg.append(el("line", { x1: izq, x2: der, y1: y(0), y2: y(0), stroke: "var(--texto-1)", "stroke-width": 1.4 }));
+  svg.append(texto(der, y(0) - 6, "sesgo = 0", { "text-anchor": "end", fill: "var(--texto-1)" }));
   const conteo = new Map();
   lin.puntos.forEach((p) => {
     const k = `${p.referencia}|${p.sesgo.toFixed(6)}`;
     const n = conteo.get(k) ?? 0;
     conteo.set(k, n + 1);
-    svg.append(el("circle", { cx: x(p.referencia) + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 5, cy: y(p.sesgo), r: 3, fill: "var(--tinta)", opacity: 0.75 }));
+    svg.append(el("circle", { cx: x(p.referencia) + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 5, cy: y(p.sesgo), r: 3, fill: "var(--texto-1)", opacity: 0.75 }));
   });
   lin.por_referencia.forEach((r) => {
-    svg.append(el("rect", { x: x(r.referencia) - 9, y: y(r.sesgo) - 1.5, width: 18, height: 3, fill: "var(--no-conforme)" }));
+    svg.append(el("rect", { x: x(r.referencia) - 9, y: y(r.sesgo) - 1.5, width: 18, height: 3, fill: "var(--rojo)" }));
     svg.append(texto(x(r.referencia), abajo + 22, r.referencia.toFixed(3), { "text-anchor": "middle" }));
   });
   svg.append(texto(der, abajo + 42, "valor de referencia del bloque patrón (mm)", { "text-anchor": "end" }));
@@ -334,14 +330,14 @@ export function curvaCp(contenedor, cpReal, grr) {
   const x = escala(0, 100, izq, der);
   ejeY(svg, y, 0, max, izq, der, 4, (v) => v.toFixed(1));
   [0, 10, 30, 50, 70, 90].forEach((g) => svg.append(texto(x(g), abajo + 16, `${g} %`, { "text-anchor": "middle" })));
-  svg.append(el("rect", { x: x(10), y: arriba, width: x(30) - x(10), height: abajo - arriba, fill: "var(--condicional)", opacity: 0.12 }));
-  svg.append(el("rect", { x: x(30), y: arriba, width: x(100) - x(30), height: abajo - arriba, fill: "var(--no-conforme)", opacity: 0.07 }));
-  lineaRef(svg, izq, der, y(1.33), null, "var(--no-conforme)");
-  svg.append(texto(izq + 4, y(1.33) - 5, "1.33", { fill: "var(--no-conforme)" }));
+  svg.append(el("rect", { x: x(10), y: arriba, width: x(30) - x(10), height: abajo - arriba, fill: "var(--naranja)", opacity: 0.12 }));
+  svg.append(el("rect", { x: x(30), y: arriba, width: x(100) - x(30), height: abajo - arriba, fill: "var(--rojo)", opacity: 0.07 }));
+  lineaRef(svg, izq, der, y(1.33), null, "var(--rojo)");
+  svg.append(texto(izq + 4, y(1.33) - 5, "1.33", { fill: "var(--rojo)" }));
   const pts = [];
   for (let g = 0; g <= 99; g += 1) pts.push(`${x(g)},${y(cpObs(g))}`);
-  svg.append(el("polyline", { points: pts.join(" "), fill: "none", stroke: "var(--acero)", "stroke-width": 2.2 }));
-  svg.append(el("line", { x1: x(grr), x2: x(grr), y1: y(cpObs(grr)), y2: abajo, stroke: "var(--tinta)", "stroke-dasharray": "3 3" }));
-  svg.append(el("circle", { cx: x(grr), cy: y(cpObs(grr)), r: 5, fill: cpObs(grr) >= 1.33 ? "var(--conforme)" : "var(--no-conforme)", stroke: "#fff", "stroke-width": 1.5 }));
+  svg.append(el("polyline", { points: pts.join(" "), fill: "none", stroke: "var(--dato-1)", "stroke-width": 2.2 }));
+  svg.append(el("line", { x1: x(grr), x2: x(grr), y1: y(cpObs(grr)), y2: abajo, stroke: "var(--texto-1)", "stroke-dasharray": "3 3" }));
+  svg.append(el("circle", { cx: x(grr), cy: y(cpObs(grr)), r: 5, fill: cpObs(grr) >= 1.33 ? "var(--verde)" : "var(--rojo)", stroke: "#fff", "stroke-width": 1.5 }));
   svg.append(texto(der, abajo + 34, "%GRR contra la variación del proceso", { "text-anchor": "end" }));
 }
