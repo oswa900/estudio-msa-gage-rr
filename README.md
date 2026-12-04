@@ -110,7 +110,7 @@ python scripts\validar_excel.py
 python -m http.server 8000 -d web
 ```
 
-Salida de `python -m msa_calidad grr data\caso\grr_calibrador.csv --tolerancia 0.1`:
+Fragmento de la salida de `python -m msa_calidad grr data\caso\grr_calibrador.csv --tolerancia 0.1`:
 
 ```text
 Componente                %Contrib  Desv. est.  %Var.est.     %Tol
@@ -144,7 +144,8 @@ así que un auditor puede revisar cada cálculo celda por celda.
   del error, la varianza estimada sale negativa; se trunca en cero, como Minitab.
 - **ndc truncado.** ⌊√2 · σ<sub>pieza</sub> / σ<sub>GRR</sub>⌋, con mínimo 1.
 
-Las fórmulas completas están en [docs/METODOLOGIA.md](docs/METODOLOGIA.md).
+Las fórmulas completas están en [docs/METODOLOGIA.md](docs/METODOLOGIA.md), y las preguntas
+de entrevista que suele provocar el proyecto, en [docs/ENTREVISTA.md](docs/ENTREVISTA.md).
 
 ## Estructura
 
