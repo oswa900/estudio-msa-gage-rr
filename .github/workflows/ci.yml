@@ -36,3 +36,14 @@ jobs:
           python -m msa_calidad generar
           python -m msa_calidad caso
           git diff --exit-code -- data/caso resultados web/datos
+
+  motor-js:
+    # El motor del navegador debe dar los mismos números que Python.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas del motor JavaScript
+        run: node --test "tests_js/*.test.mjs"
