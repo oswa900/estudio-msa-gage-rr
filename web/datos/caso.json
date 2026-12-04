@@ -1567,5 +1567,220 @@
   "variacion_proceso": 0.050080554,
   "aceptable": false,
   "pct_sesgo": 1.3977481
+ },
+ "validacion": {
+  "aiag": [
+   {
+    "estudio": "ANOVA",
+    "medida": "SC operador",
+    "publicado": 3.1673,
+    "decimales": 4,
+    "python": 3.1672622,
+    "excel": 3.1672622,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "SC pieza",
+    "publicado": 88.3619,
+    "decimales": 4,
+    "python": 88.361934,
+    "excel": 88.361934,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "SC operador × pieza",
+    "publicado": 0.359,
+    "decimales": 4,
+    "python": 0.35898222,
+    "excel": 0.35898222,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "SC repetibilidad",
+    "publicado": 2.7589,
+    "decimales": 4,
+    "python": 2.7589333,
+    "excel": 2.7589333,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "σ repetibilidad",
+    "publicado": 0.199933,
+    "decimales": 6,
+    "python": 0.19993318,
+    "excel": 0.19993318,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "σ reproducibilidad",
+    "publicado": 0.226838,
+    "decimales": 6,
+    "python": 0.22683752,
+    "excel": null,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "ANOVA",
+    "medida": "σ pieza",
+    "publicado": 1.042327,
+    "decimales": 6,
+    "python": 1.0423275,
+    "excel": 1.0423275,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "EV",
+    "publicado": 0.20188,
+    "decimales": 5,
+    "python": 0.20185667,
+    "excel": 0.20185667,
+    "coincide": true,
+    "nota": "El manual redondea R̄, X̄dif y Rp antes de multiplicar por K1, K2 y K3."
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "AV",
+    "publicado": 0.22963,
+    "decimales": 5,
+    "python": 0.22966703,
+    "excel": 0.22966703,
+    "coincide": true,
+    "nota": "El manual redondea R̄, X̄dif y Rp antes de multiplicar por K1, K2 y K3."
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "GRR",
+    "publicado": 0.30575,
+    "decimales": 5,
+    "python": 0.30576635,
+    "excel": 0.30576635,
+    "coincide": true,
+    "nota": "El manual redondea R̄, X̄dif y Rp antes de multiplicar por K1, K2 y K3."
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "PV",
+    "publicado": 1.10456,
+    "decimales": 5,
+    "python": 1.1045956,
+    "excel": 1.1045956,
+    "coincide": true,
+    "nota": "El manual redondea R̄, X̄dif y Rp antes de multiplicar por K1, K2 y K3."
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "%GRR",
+    "publicado": 26.68,
+    "decimales": 2,
+    "python": 26.67805,
+    "excel": 26.67805,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "X̄-R",
+    "medida": "ndc",
+    "publicado": 5,
+    "decimales": 0,
+    "python": 5,
+    "excel": 5.0,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Linealidad",
+    "medida": "pendiente",
+    "publicado": -0.1317,
+    "decimales": 4,
+    "python": -0.13166667,
+    "excel": -0.13166667,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Linealidad",
+    "medida": "intercepto",
+    "publicado": 0.7367,
+    "decimales": 4,
+    "python": 0.73666667,
+    "excel": 0.73666667,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Linealidad",
+    "medida": "t de la pendiente",
+    "publicado": 12.043,
+    "decimales": 3,
+    "python": 12.042559,
+    "excel": 12.042559,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Linealidad",
+    "medida": "t del intercepto",
+    "publicado": 10.158,
+    "decimales": 3,
+    "python": 10.157519,
+    "excel": 10.157519,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Sesgo",
+    "medida": "sesgo",
+    "publicado": 0.0067,
+    "decimales": 4,
+    "python": 0.0066666667,
+    "excel": 0.0066666667,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Sesgo",
+    "medida": "IC 95 % inferior",
+    "publicado": -0.1107,
+    "decimales": 4,
+    "python": -0.11074597,
+    "excel": -0.11074597,
+    "coincide": true,
+    "nota": ""
+   },
+   {
+    "estudio": "Sesgo",
+    "medida": "IC 95 % superior",
+    "publicado": 0.1241,
+    "decimales": 4,
+    "python": 0.1240793,
+    "excel": 0.1240793,
+    "coincide": true,
+    "nota": ""
+   }
+  ],
+  "excel": {
+   "medidas": 88,
+   "coinciden": 88,
+   "libros": [
+    "msa_calibrador.xlsx",
+    "msa_micrometro.xlsx",
+    "msa_referencia_aiag.xlsx"
+   ],
+   "diferencia_maxima": 3.2773784e-11,
+   "version": "Excel 16.0 (compilación 20625.0)"
+  }
  }
 }

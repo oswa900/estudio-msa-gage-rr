@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from msa_calidad import anova, caso, xbar_r
+from msa_calidad import anova, caso, referencia_aiag, xbar_r
 from msa_calidad.capacidad import capacidad, cp_real
 from msa_calidad.criterios import dictaminar, resolucion_aparente
 from msa_calidad.datos import Estudio, leer_csv
@@ -155,6 +155,27 @@ def resumen_caso(raiz: Path = RAIZ) -> dict:
             },
         },
         "sesgo": {**asdict(ses), "aceptable": ses.aceptable, "pct_sesgo": ses.pct_sesgo},
+        "validacion": validacion(raiz),
+    }
+
+
+def validacion(raiz: Path = RAIZ) -> dict:
+    """Manual AIAG vs. Python vs. Excel, más el resumen de la validación con Excel."""
+    csv_excel = raiz / "resultados" / "validacion_excel.csv"
+    resumen_excel = None
+    if csv_excel.exists():
+        tabla = pd.read_csv(csv_excel)
+        version = raiz / "resultados" / "validacion_excel_version.txt"
+        resumen_excel = {
+            "medidas": int(len(tabla)),
+            "coinciden": int(tabla["coincide"].sum()),
+            "libros": sorted(tabla["libro"].unique().tolist()),
+            "diferencia_maxima": float(tabla["diferencia"].abs().max()),
+            "version": version.read_text(encoding="utf-8").strip() if version.exists() else None,
+        }
+    return {
+        "aiag": referencia_aiag.comparar(raiz / "data" / "referencia", csv_excel),
+        "excel": resumen_excel,
     }
 
 

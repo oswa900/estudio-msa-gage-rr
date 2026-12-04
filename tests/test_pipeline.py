@@ -38,3 +38,9 @@ def test_cli_rechaza_un_estudio_invalido(tmp_path, capsys):
     malo.write_text("pieza,operador,medicion\n1,A,2.0\n", encoding="utf-8")
     assert main(["grr", str(malo)]) == 2
     assert "replica" in capsys.readouterr().err
+
+
+def test_todo_lo_publicado_por_aiag_coincide():
+    filas = pipeline.validacion()["aiag"]
+    assert len(filas) == 20
+    assert all(f["coincide"] for f in filas), [f["medida"] for f in filas if not f["coincide"]]
