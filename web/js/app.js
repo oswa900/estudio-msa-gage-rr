@@ -197,7 +197,7 @@ function seccionValidacion(caso) {
       const nota = v.aiag.find((x) => x.estudio === grupo && x.nota)?.nota;
       cuerpo.append(nodo("tr", { class: "grupo" }, nodo("th", { colspan: 5, scope: "colgroup" }, [grupo, nota ? nodo("span", { class: "nota", text: nota }) : null])));
     }
-    const dec = r.decimales + 2;
+    const dec = r.decimales === 0 ? 0 : r.decimales + 2;
     cuerpo.append(nodo("tr", {}, [
       nodo("td", { text: r.medida }),
       nodo("td", { text: f(r.publicado, r.decimales) }),
