@@ -196,9 +196,8 @@ def escribir_resultados(resumen: dict, raiz: Path = RAIZ) -> list[Path]:
     web = raiz / "web" / "datos"
     web.mkdir(parents=True, exist_ok=True)
     ruta = web / "caso.json"
-    ruta.write_text(
-        json.dumps(_redondear(resumen), ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
-    )
+    texto = json.dumps(_redondear(resumen), ensure_ascii=False, indent=1) + "\n"
+    ruta.write_text(texto, encoding="utf-8", newline="\n")
     rutas.append(ruta)
     return rutas
 
