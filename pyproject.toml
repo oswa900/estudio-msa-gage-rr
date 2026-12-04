@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Análisis del sistema de medición (MSA): Gage R&R por ANOVA y por X̄-R, sesgo y linealidad, validado contra el manual AIAG y contra Excel."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Jesús Oswaldo Muñiz Martínez" }]
 dependencies = [
     "matplotlib>=3.8",
@@ -37,4 +37,3 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY", "PD"]
-ignore = ["PD901"]
