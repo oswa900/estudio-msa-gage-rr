@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows porque ahí se valida contra Excel; Linux porque es el estándar de CI.
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Instalar
+        run: python -m pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: |
+          python -m ruff check src tests scripts
+          python -m ruff format --check src tests scripts
+      - name: Pruebas (incluye los ejemplos publicados por AIAG)
+        run: python -m pytest -q
+      - name: El caso se regenera idéntico
+        # Datos y resultados versionados deben salir igual desde cero en cualquier sistema.
+        shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m msa_calidad generar
+          python -m msa_calidad caso
+          git diff --exit-code -- data/caso resultados web/datos
