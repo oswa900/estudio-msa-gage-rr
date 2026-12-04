@@ -85,13 +85,14 @@ def dictaminar(
             f"{producto}."
         )
     ndc_ok = ndc >= NDC_MINIMO
+    categorias = "1 categoría" if ndc == 1 else f"{ndc} categorías"
     razones.append(
-        f"Distingue {ndc} categorías de piezas"
+        f"Distingue {categorias} de piezas"
         + (" (el mínimo es 5)." if ndc_ok else "; se necesitan al menos 5.")
     )
     resolucion_ok = None
     if resolucion and tolerancia:
-        resolucion_ok = resolucion <= tolerancia / 10
+        resolucion_ok = resolucion <= tolerancia / 10 + 1e-12  # 0.01 ≤ 0.1/10 en flotante
         razones.append(
             f"Resolución de {resolucion:g}: "
             + ("cumple" if resolucion_ok else "no cumple")

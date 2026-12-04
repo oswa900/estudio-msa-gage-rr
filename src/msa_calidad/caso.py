@@ -109,10 +109,10 @@ def estudio_grr(
 
 
 def estudio_linealidad(instrumento: Instrumento, rng: np.random.Generator) -> pd.DataFrame:
-    """Bloques patrón a lo largo de la tolerancia; el micrómetro tiene un sesgo leve."""
+    """Bloques patrón a lo largo de la tolerancia; el micrómetro tiene un sesgo constante leve."""
     filas = []
     for pieza, ref in enumerate(BLOQUES_PATRON, 1):
-        sesgo = 0.0006 + 0.004 * (ref - NOMINAL)  # sesgo pequeño, pendiente despreciable
+        sesgo = 0.0006  # sesgo constante y pequeño: el cero del micrómetro está corrido
         lecturas = instrumento.medir(np.full(LECTURAS_POR_BLOQUE, ref + sesgo), "Ana", rng)
         for ensayo, valor in enumerate(lecturas, 1):
             filas.append(
@@ -154,12 +154,14 @@ def generar(destino: Path, semilla: int = SEMILLA) -> dict[str, Path]:
     archivos = {}
     for instrumento in INSTRUMENTOS:
         ruta = destino / f"grr_{instrumento.clave}.csv"
-        estudio_grr(instrumento, verdaderos, rng).to_csv(ruta, index=False)
+        estudio_grr(instrumento, verdaderos, rng).to_csv(ruta, index=False, lineterminator="\n")
         archivos[f"grr_{instrumento.clave}"] = ruta
     archivos["linealidad_micrometro"] = destino / "linealidad_micrometro.csv"
-    estudio_linealidad(MICROMETRO, rng).to_csv(archivos["linealidad_micrometro"], index=False)
+    estudio_linealidad(MICROMETRO, rng).to_csv(
+        archivos["linealidad_micrometro"], index=False, lineterminator="\n"
+    )
     archivos["produccion"] = destino / "produccion.csv"
-    produccion(rng).to_csv(archivos["produccion"], index=False)
+    produccion(rng).to_csv(archivos["produccion"], index=False, lineterminator="\n")
     archivos["piezas_verdaderas"] = destino / "piezas_verdaderas.csv"
     pd.DataFrame({"pieza": range(1, N_PIEZAS + 1), "valor_verdadero": verdaderos.round(5)}).to_csv(
         archivos["piezas_verdaderas"], index=False
