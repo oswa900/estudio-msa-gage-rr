@@ -56,7 +56,7 @@ function renderEstudio(contenedor, resumen, nombre) {
   ]);
 
   const graficaComp = nodo("figure", { class: "grafica" });
-  const lienzoComp = nodo("div", { class: "grafica__lienzo" });
+  const lienzoComp = nodo("div", { class: "grafica__lienzo", tabindex: "0", role: "region", "aria-label": "Componentes de variación" });
   graficaComp.append(nodo("h3", { text: "Componentes de variación" }));
   const series = g.componentes(lienzoComp, a.componentes, conTol);
   graficaComp.append(
@@ -83,7 +83,8 @@ function renderEstudio(contenedor, resumen, nombre) {
   ];
   const figura = nodo("figure", { class: "grafica" });
   const mostrarVista = (vista) => {
-    const lienzo = nodo("div", { class: "grafica__lienzo" });
+    // En pantallas angostas el lienzo se desplaza de lado: debe poder enfocarse con el teclado.
+    const lienzo = nodo("div", { class: "grafica__lienzo", tabindex: "0", role: "region", "aria-label": vista.titulo });
     figura.replaceChildren(nodo("h3", { text: vista.titulo }), g.leyendaOperadores(resumen.diseno.operadores), lienzo);
     const extra = vista.dibujar(lienzo);
     figura.append(nodo("figcaption", { text: vista.pie(extra ?? {}) }));
