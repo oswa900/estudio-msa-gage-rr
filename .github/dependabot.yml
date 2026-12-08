@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Propone una actualización cuando sale una versión nueva de una acción de GitHub.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
